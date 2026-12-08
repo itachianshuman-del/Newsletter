@@ -1,11 +1,11 @@
-# Newslette
+# newsletter
 
-A news briefing site built on your original `newslette.py`. It reads from a catalog of 2,254 feeds, summarises stories with Gemini, shows trends, emails digests, and lets admins schedule digests at set times.
+A news briefing site built on your original `newsletter.py`. It reads from a catalog of 2,254 feeds, summarises stories with Gemini, shows trends, emails digests, and lets admins schedule digests at set times.
 
 ## What's inside
 
 ```
-newslette/
+newsletter/
 ├── api/index.py              FastAPI app (all /api routes). Vercel runs this as one Python function.
 ├── core/feeds.py             Feed catalog: 246 publisher feeds + 2,008 Google News topic feeds
 ├── core/news.py              Fetching, Gemini curation, email HTML (your original logic, extended)
@@ -33,7 +33,7 @@ The first admin is created automatically from `ADMIN_EMAIL` and `ADMIN_PASSWORD`
 ## Run it on your laptop
 
 ```bash
-cd newslette
+cd newsletter
 python -m venv .venv
 .venv\Scripts\activate            # Windows
 # source .venv/bin/activate      # Mac / Linux

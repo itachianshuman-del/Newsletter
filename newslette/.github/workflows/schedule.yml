@@ -1,0 +1,19 @@
+# Calls /api/cron every 15 minutes so admin schedules go out on time.
+# Add two repository secrets: APP_URL (e.g. https://newsletter.vercel.app) and CRON_SECRET.
+name: Send scheduled digests
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the cron endpoint
+        run: |
+          curl -fsS --max-time 120 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/cron"

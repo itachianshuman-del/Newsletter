@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>newsletter</title>
+<meta name="claude:search" content="A news briefing web app that pulls stories from over two thousand RSS and Google News feeds, filters them by category, region and time window, and shows AI summaries in a clean reading list. Includes trend charts for rising terms and sources, emailing a digest, and an admin area for scheduled email digests, user roles and feed health. Similar to a personal news aggregator or newsletterr dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<script>window.newsletter_DEMO = false;</script>
+<style>
+:root{
+  --bg:#eef1f0; --surface:#ffffff; --sunk:#f5f7f6; --ink:#16232b; --ink-2:#33434c; --muted:#5e6b73;
+  --rule:#dde3e1; --rule-2:#c9d2cf; --accent:#0f6b5c; --accent-ink:#ffffff; --accent-soft:#e1efeb;
+  --ochre:#9a6a0c; --ochre-soft:#f5ebd5; --danger:#b3261e; --danger-soft:#f8e3e1;
+  --c1:#0f6b5c; --c2:#b07a12; --c3:#3e5c8a; --c4:#8a4b6e;
+  --shadow:0 1px 2px rgba(22,35,43,.06),0 8px 24px rgba(22,35,43,.08);
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-news:'Newsreader',Georgia,'Times New Roman',serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11181b; --surface:#172126; --sunk:#131c20; --ink:#e4eae8; --ink-2:#c3cdca; --muted:#8b9a9f;
+    --rule:#26343a; --rule-2:#34454c; --accent:#4fb8a3; --accent-ink:#0b1a17; --accent-soft:#183731;
+    --ochre:#e0b354; --ochre-soft:#3a3020; --danger:#f08a80; --danger-soft:#3d2220;
+    --c1:#4fb8a3; --c2:#e0b354; --c3:#8fa9d6; --c4:#d39bbe;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11181b; --surface:#172126; --sunk:#131c20; --ink:#e4eae8; --ink-2:#c3cdca; --muted:#8b9a9f;
+  --rule:#26343a; --rule-2:#34454c; --accent:#4fb8a3; --accent-ink:#0b1a17; --accent-soft:#183731;
+  --ochre:#e0b354; --ochre-soft:#3a3020; --danger:#f08a80; --danger-soft:#3d2220;
+  --c1:#4fb8a3; --c2:#e0b354; --c3:#8fa9d6; --c4:#d39bbe;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+[hidden]{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--rule-2);background:var(--surface);font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--ink-2)}
+.btn.quiet:hover{background:var(--sunk)}
+.btn.danger{color:var(--danger)}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn svg{width:16px;height:16px;flex:none}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>span{font-size:12px;color:var(--muted);font-weight:500}
+.input,select.input,textarea.input{height:36px;border:1px solid var(--rule-2);border-radius:6px;background:var(--surface);padding:0 10px;min-width:0;width:100%}
+textarea.input{height:auto;min-height:76px;padding:8px 10px;resize:vertical}
+select.input{appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23748087' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
+.input:hover{border-color:var(--muted)}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--ink-2);height:36px}
+.switch input{appearance:none;width:34px;height:20px;border-radius:999px;background:var(--rule-2);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(14px)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--rule-2);background:var(--surface);font-size:13px;cursor:pointer;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:500}
+.chip svg{width:14px;height:14px}
+.seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:999px;overflow:hidden;height:32px}
+.seg button{border:0;background:var(--surface);padding:0 12px;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.badge{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;background:var(--sunk);border:1px solid var(--rule);color:var(--ink-2)}
+.badge.admin{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.badge.ok{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.badge.bad{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.badge.warn{background:var(--ochre-soft);border-color:transparent;color:var(--ochre)}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:32px 20px}
+.login-inner{width:100%;max-width:960px;display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center}
+.wordmark{font-family:var(--font-news);font-weight:600;font-size:22px;letter-spacing:-.01em;color:var(--ink)}
+.login .wordmark{font-size:64px;line-height:1;letter-spacing:-.025em}
+.login .pitch{font-family:var(--font-news);font-size:22px;line-height:1.4;color:var(--ink-2);max-width:30ch;margin:20px 0 0}
+.login .facts{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:8px;color:var(--muted);font-size:14px}
+.login .facts li{padding-left:16px;position:relative}
+.login .facts li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:28px}
+.login-card h1{font:600 22px/1.2 var(--font-news);margin:0 0 4px}
+.login-card p.sub{margin:0 0 20px;color:var(--muted);font-size:14px}
+.stack{display:grid;gap:14px}
+.form-err{color:var(--danger);font-size:13px;min-height:1em;margin:0}
+.demo-box{margin-top:18px;padding-top:16px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.demo-box .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* ---------- app shell ---------- */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--rule);background:var(--surface);padding:22px 14px 16px;overflow-y:auto}
+.rail .wordmark{padding:0 10px 18px}
+.nav-label{font-size:12px;color:var(--muted);padding:16px 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:var(--ink-2);text-decoration:none;font-size:14px;font-weight:500}
+.nav a svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.nav a:hover{background:var(--sunk)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.nav a[aria-current="page"] svg{color:var(--accent)}
+.rail-foot{margin-top:auto;border-top:1px solid var(--rule);padding:14px 6px 0;display:grid;gap:10px}
+.who{display:grid;gap:2px;padding:0 4px}
+.who strong{font-size:14px;font-weight:600}
+.who span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.rail-actions{display:flex;gap:6px}
+.topbar{display:none}
+.main{min-width:0;padding:28px 40px 120px}
+.demo-note{background:var(--ochre-soft);color:var(--ochre);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:20px}
+
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.page-head h1{font:500 44px/1.05 var(--font-news);letter-spacing:-.02em;margin:0}
+.page-head .sub{margin:8px 0 0;color:var(--muted);font-size:14px}
+.page-head .actions{display:flex;gap:8px}
+
+/* ---------- filters ---------- */
+.filters{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.filters .row1{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(150px,1fr) minmax(120px,.8fr) auto auto;gap:12px;align-items:end}
+.filters .row1 .tail{display:contents}
+.filters .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.search{position:relative;flex:1 1 220px;min-width:200px}
+.search svg{position:absolute;left:10px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--muted)}
+.search .input{padding-left:34px;height:32px;border-radius:999px}
+.popwrap{position:relative}
+.pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:280px;max-height:340px;overflow:auto;background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:8px}
+.pop label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:14px;cursor:pointer}
+.pop label:hover{background:var(--sunk)}
+.pop label span.c{margin-left:auto;color:var(--muted);font-size:12px}
+.pop input{accent-color:var(--accent)}
+.pop .pop-foot{display:flex;justify-content:space-between;border-top:1px solid var(--rule);margin-top:6px;padding-top:6px}
+.query-on{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);margin-top:10px}
+
+/* ---------- briefing ---------- */
+.brief-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;margin-top:28px}
+.stories{min-width:0;max-width:780px}
+.status-line{font-size:13px;color:var(--muted);margin:0 0 6px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.story{display:grid;grid-template-columns:52px minmax(0,1fr) 24px;gap:0 14px;padding:18px 0;border-top:1px solid var(--rule)}
+.story:first-of-type{border-top:0}
+.age{font-size:13px;color:var(--muted);padding-top:5px;font-variant-numeric:tabular-nums}
+.age.fresh{color:var(--accent);font-weight:600}
+.story h3{margin:0;font:500 19px/1.32 var(--font-news);letter-spacing:-.003em}
+.story h3 a{color:var(--ink);text-decoration:none}
+.story h3 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.story.lead h3{font-size:28px;line-height:1.18;letter-spacing:-.012em}
+.story.lead .sum{font-size:15.5px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0 6px;font-size:13px;color:var(--muted)}
+.meta .src{color:var(--ink-2);font-weight:500}
+.meta .score{color:var(--muted)}
+.sum{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.62;max-width:70ch}
+.pick{padding-top:6px}
+.pick input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;margin:0}
+.group-h{font:600 13px/1 var(--font-ui);color:var(--accent);margin:28px 0 0;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.group-h+.story{border-top:0}
+.more{display:flex;justify-content:center;padding:20px 0}
+.empty{padding:48px 0;text-align:left;color:var(--ink-2)}
+.empty h3{font:500 24px/1.2 var(--font-news);margin:0 0 6px;color:var(--ink)}
+.empty p{margin:0 0 14px;color:var(--muted)}
+.loadbar{height:2px;background:var(--rule);border-radius:2px;overflow:hidden;margin:6px 0 18px}
+.loadbar i{display:block;height:100%;width:30%;background:var(--accent);animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+.ghost-row{height:76px;border-top:1px solid var(--rule);display:grid;grid-template-columns:52px 1fr;gap:14px;padding-top:18px}
+.ghost-row i{display:block;height:12px;border-radius:3px;background:var(--rule);opacity:.7}
+.ghost-row div{display:grid;gap:10px}
+@media (prefers-reduced-motion: reduce){.loadbar i{animation:none;width:100%;opacity:.5}}
+
+/* ---------- insights ---------- */
+.insights{position:sticky;top:20px;align-self:start;display:grid;gap:30px;min-width:0}
+.ins h2{font-size:14px;font-weight:600;margin:0}
+.ins .hint{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:11px var(--font-ui);fill:var(--muted)}
+.terms{display:grid;gap:2px}
+.term{display:grid;grid-template-columns:minmax(0,1fr) 60px 64px;gap:10px;align-items:center;padding:5px 6px;margin:0 -6px;border-radius:6px;border:0;background:none;text-align:left;cursor:pointer;font-size:14px;color:var(--ink)}
+.term:hover{background:var(--sunk)}
+.term .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.term .ch{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ochre);font-weight:600}
+.term .ch.flat{color:var(--muted);font-weight:400}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:4px 10px;font-size:13px;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--ink-2)}
+.bar .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar .track{grid-column:1/-1;height:4px;border-radius:2px;background:var(--sunk)}
+.bar .track i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+.bar[aria-pressed="true"]{color:var(--accent);font-weight:600}
+.bar .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- selection bar ---------- */
+.selbar{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);border-radius:999px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);z-index:40;font-size:14px}
+.selbar .btn{height:32px;border-radius:999px}
+.selbar .btn.quiet{color:var(--surface)}
+.selbar .btn.quiet:hover{background:rgba(255,255,255,.1)}
+
+/* ---------- panels, tables ---------- */
+.section{margin-top:32px}
+.section>h2{font:600 15px/1.3 var(--font-ui);margin:0 0 4px}
+.section>.hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.panel.flush{padding:0;overflow:hidden}
+.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.tablewrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);white-space:nowrap;background:var(--sunk)}
+table.t td{padding:12px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t td.actions{white-space:nowrap;text-align:right}
+table.t .sec{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.prose-stat{font-family:var(--font-news);font-size:20px;line-height:1.45;color:var(--ink-2);max-width:62ch;margin:0 0 16px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink-2);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.cmp{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.cmp .input{flex:1 1 280px}
+details.fails summary{cursor:pointer;color:var(--ink-2);font-size:13px}
+details.fails ul{margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--muted);word-break:break-all}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{position:relative}
+.days input{position:absolute;opacity:0;pointer-events:none}
+.days span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:32px;border-radius:999px;border:1px solid var(--rule-2);font-size:13px;cursor:pointer;color:var(--ink-2)}
+.days input:checked+span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:500}
+.days input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.muted{color:var(--muted)}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,18,22,.45);z-index:50;display:grid;place-items:center;padding:20px}
+.dialog{background:var(--surface);border-radius:12px;width:100%;max-width:520px;max-height:calc(100vh - 40px);overflow:auto;box-shadow:var(--shadow);border:1px solid var(--rule)}
+.dialog.wide{max-width:680px}
+.dialog header{padding:20px 24px 0}
+.dialog header h2{font:600 22px/1.2 var(--font-news);margin:0}
+.dialog header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.dialog .dbody{padding:18px 24px}
+.dialog footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 24px 20px;border-top:1px solid var(--rule)}
+.radio{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.radio input{accent-color:var(--accent)}
+.toast{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-size:14px;box-shadow:var(--shadow);max-width:360px}
+.toast.err{background:var(--danger);color:#fff}
+
+/* ---------- responsive ---------- */
+@media (max-width:1240px){
+  .brief-grid{grid-template-columns:minmax(0,1fr)}
+  .insights{position:static;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px;border-top:1px solid var(--rule);padding-top:24px}
+  .stories{max-width:none}
+}
+@media (max-width:1000px){
+  .filters .row1{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters .row1 .tail{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .topbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:35;background:var(--surface);border-bottom:1px solid var(--rule);padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:36;background:var(--surface)}
+  .rail{position:fixed;z-index:45;top:0;left:0;bottom:0;height:100%;width:260px;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow);padding-top:calc(22px + env(safe-area-inset-top,0px))}
+  .app.nav-open .rail{transform:none}
+  .scrim{position:fixed;inset:0;z-index:44;background:rgba(10,18,22,.35)}
+  .main{padding:20px 16px 120px}
+  .page-head h1{font-size:34px}
+  .twocol,.grid2,.grid3{grid-template-columns:1fr}
+  .login-inner{grid-template-columns:1fr;gap:32px}
+  .login .wordmark{font-size:48px}
+}
+@media (max-width:520px){
+  .filters .row1 .field:first-child{grid-column:1/-1}
+  .filters .row1{gap:10px}
+  .search .input{font-size:16px}
+  .story{grid-template-columns:40px minmax(0,1fr) 22px;gap:0 10px}
+  .story.lead h3{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden></div>
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <span class="wordmark">newsletter</span>
+    <button class="btn quiet" data-act="nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <aside class="rail" id="rail"></aside>
+  <div class="scrim" data-act="nav" hidden></div>
+  <main class="main"><div id="demoNote"></div><div id="view"></div></main>
+</div>
+<div id="modalRoot"></div>
+<div id="selbar"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================================================================
+   newsletter frontend. Plain JS, no build step.
+   Set window.newsletter_DEMO = true (or open with ?demo) to run without a backend.
+   ====================================================================== */
+const DEMO = window.newsletter_DEMO === true || new URLSearchParams(location.search).has('demo');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sum = a => a.reduce((x, y) => x + y, 0);
+const LS = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} },
+};
+
+const ICON = {
+  briefing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5h11v14H6a1 1 0 0 1-1-1V5Z"/><path d="M16 9h3v9a1 1 0 0 1-1 1h-2"/><path d="M8 9h5M8 12h5M8 15h3"/></svg>',
+  trends:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19h16"/><path d="m5 15 4-4 3 3 6-7"/></svg>',
+  schedules:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M15.5 6.3a3 3 0 0 1 0 5.4M17 14.8c1.6.6 2.8 2 3.4 4.2"/></svg>',
+  feeds:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5a14 14 0 0 1 14 14"/><path d="M5 10a9 9 0 0 1 9 9"/><circle cx="6" cy="18" r="1.3"/></svg>',
+  account:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 8a7.5 7.5 0 1 0 1 6"/><path d="M19 3v5h-5"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>',
+  theme:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v15a7.5 7.5 0 0 0 0-15Z" fill="currentColor"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5H6v14h8"/><path d="M11 12h9m-3-3 3 3-3 3"/></svg>',
+  filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+};
+
+const HOURS = [[6,'Last 6 hours'],[12,'Last 12 hours'],[24,'Last 24 hours'],[48,'Last 2 days'],[72,'Last 3 days'],[168,'Last 7 days']];
+const TZS = ['Asia/Kolkata','UTC','Europe/London','America/New_York','America/Chicago','America/Los_Angeles','Asia/Singapore','Asia/Dubai','Australia/Sydney'];
+const DAYS = [['mon','Mon'],['tue','Tue'],['wed','Wed'],['thu','Thu'],['fri','Fri'],['sat','Sat'],['sun','Sun']];
+
+const S = {
+  token: LS.get('nl_token'), user: null, catalog: null,
+  digest: null, digestKey: '', loading: false, error: '',
+  f: { category: 'Top Stories', region: 'IN', hours: 24, use_ai: true, query: '',
+       search: '', sort: 'relevance', sources: new Set(), fresh: false, group: false },
+  selected: new Map(), shown: 30, compare: '', view: 'briefing',
+};
+
+/* ------------------------------ API ------------------------------ */
+async function api(method, path, body) {
+  if (DEMO) return demoApi(method, path, body);
+  const r = await fetch(path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(S.token ? { Authorization: 'Bearer ' + S.token } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try { data = await r.json(); } catch {}
+  if (!r.ok) {
+    if (r.status === 401 && !path.startsWith('/api/auth/')) signOut(true);
+    let msg = data && data.detail;
+    if (Array.isArray(msg)) msg = msg.map(d => d.msg).join('. ');
+    throw new Error(msg || `The server returned an error (${r.status}).`);
+  }
+  return data;
+}
+
+/* ------------------------------ helpers ------------------------------ */
+function toast(msg, err = false) {
+  const t = $('#toast');
+  t.innerHTML = `<div class="toast ${err ? 'err' : ''}">${esc(msg)}</div>`;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => (t.innerHTML = ''), 3800);
+}
+function ageShort(iso) {
+  const m = Math.max(0, (Date.now() - Date.parse(iso)) / 60000);
+  if (m < 60) return Math.max(1, Math.round(m)) + 'm';
+  if (m < 1440) return Math.floor(m / 60) + 'h';
+  return Math.floor(m / 1440) + 'd';
+}
+function clock(iso, opts = {}) {
+  return new Date(iso).toLocaleString([], { hour: '2-digit', minute: '2-digit', ...opts });
+}
+function relTime(iso) {
+  if (!iso) return '';
+  const d = (Date.parse(iso) - Date.now()) / 60000;
+  const a = Math.abs(d);
+  if (a < 1) return 'just now';
+  const s = a < 1 ? 'less than a minute' : a < 60 ? `${Math.round(a)} min` : a < 1440 ? `${Math.floor(a / 60)}h ${Math.round(a % 60)}m` : `${Math.round(a / 1440)} days`;
+  return d >= 0 ? `in ${s}` : `${s} ago`;
+}
+function regionLabel(code) {
+  const r = (S.catalog?.regions || []).find(x => x.code === code);
+  return r ? r.label.replace(' (no Google News)', '') : code;
+}
+const isAdmin = () => S.user?.role === 'admin';
+
+/* ------------------------------ theme ------------------------------ */
+function applyTheme() {
+  const t = LS.get('nl_theme');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  else delete document.documentElement.dataset.theme;
+}
+function cycleTheme() {
+  const order = ['system', 'light', 'dark'];
+  const cur = LS.get('nl_theme') || 'system';
+  const next = order[(order.indexOf(cur) + 1) % 3];
+  next === 'system' ? LS.del('nl_theme') : LS.set('nl_theme', next);
+  applyTheme();
+  toast(next === 'system' ? 'Theme follows your device' : `Theme set to ${next}`);
+}
+
+/* ------------------------------ auth ------------------------------ */
+function showLogin(err = '') {
+  $('#app').hidden = true;
+  const L = $('#login');
+  L.hidden = false;
+  const total = (S.catalog?.total_feeds || 2254).toLocaleString();
+  L.innerHTML = `
+  <div class="login-inner">
+    <div>
+      <div class="wordmark">newsletter</div>
+      <p class="pitch">A briefing from ${total} news feeds, sorted by what matters to you and sent when you want it.</p>
+      <ul class="facts">
+        <li>Pick a category and region, get AI summaries in seconds</li>
+        <li>See which terms and sources are rising</li>
+        <li>Email any briefing, or let an admin schedule it</li>
+      </ul>
+    </div>
+    <form class="card login-card stack" id="loginForm" novalidate>
+      <div><h1>Sign in</h1><p class="sub">Use the account your admin created for you.</p></div>
+      <label class="field"><span>Email</span><input class="input" name="email" type="email" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
+      <p class="form-err" id="loginErr">${esc(err)}</p>
+      <button class="btn primary" type="submit" style="justify-content:center">Sign in</button>
+      ${DEMO ? `<div class="demo-box">This is a demo with sample data. Try either role:
+        <div class="row"><button type="button" class="btn sm" data-act="demo-login" data-email="admin@newsletter.demo">Sign in as admin</button>
+        <button type="button" class="btn sm" data-act="demo-login" data-email="member@newsletter.demo">Sign in as member</button></div></div>` : ''}
+    </form>
+  </div>`;
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    await doLogin(fd.get('email'), fd.get('password'));
+  });
+}
+async function doLogin(email, password) {
+  const btn = $('#loginForm button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await api('POST', '/api/auth/login', { email, password });
+    S.token = r.token; S.user = r.user;
+    LS.set('nl_token', r.token);
+    enterApp();
+  } catch (e) {
+    $('#loginErr').textContent = e.message;
+  } finally { btn.disabled = false; }
+}
+function signOut(expired = false) {
+  S.token = null; S.user = null; S.digest = null; S.digestKey = '';
+  LS.del('nl_token');
+  showLogin(expired ? 'Your session ended. Sign in again.' : '');
+}
+
+/* ------------------------------ shell ------------------------------ */
+function enterApp() {
+  $('#login').hidden = true;
+  $('#app').hidden = false;
+  const p = S.user.prefs || {};
+  if (p.category) S.f.category = p.category;
+  if (p.region) S.f.region = p.region;
+  if (p.hours) S.f.hours = p.hours;
+  if (typeof p.use_ai === 'boolean') S.f.use_ai = p.use_ai;
+  $('#demoNote').innerHTML = DEMO ? '<div class="demo-note">Demo mode. Headlines, sources and accounts are samples, and nothing is fetched or emailed.</div>' : '';
+  renderRail();
+  route();
+}
+function renderRail() {
+  const link = (id, label) => `<a href="#${id}" data-view="${id}">${ICON[id]}<span>${label}</span></a>`;
+  $('#rail').innerHTML = `
+    <div class="wordmark">newsletter</div>
+    <nav class="nav" aria-label="Main">
+      ${link('briefing', 'Briefing')}
+      ${link('trends', 'Trends')}
+      ${isAdmin() ? `<div class="nav-label">Admin</div>
+        ${link('schedules', 'Schedules')}
+        ${link('users', 'Users')}
+        ${link('feeds', 'Feed health')}` : ''}
+      <div class="nav-label">You</div>
+      ${link('account', 'Account')}
+    </nav>
+    <div class="rail-foot">
+      <div class="who"><strong>${esc(S.user.name || S.user.email)} <span class="badge ${isAdmin() ? 'admin' : ''}">${isAdmin() ? 'Admin' : 'Member'}</span></strong><span>${esc(S.user.email)}</span></div>
+      <div class="rail-actions">
+        <button class="btn quiet sm" data-act="theme">${ICON.theme}Theme</button>
+        <button class="btn quiet sm" data-act="signout">${ICON.out}Sign out</button>
+      </div>
+    </div>`;
+}
+function route() {
+  let v = location.hash.slice(1) || 'briefing';
+  const views = { briefing: viewBriefing, trends: viewTrends, account: viewAccount,
+                  schedules: viewSchedules, users: viewUsers, feeds: viewFeeds };
+  if (!views[v] || (['schedules', 'users', 'feeds'].includes(v) && !isAdmin())) v = 'briefing';
+  S.view = v;
+  $$('#rail [data-view]').forEach(a => a.dataset.view === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('#app').classList.remove('nav-open');
+  $('.scrim').hidden = true;
+  closePop();
+  renderSelbar();
+  views[v]();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => S.user && route());
+
+/* ------------------------------ digest data ------------------------------ */
+const digestKey = () => JSON.stringify([S.f.category, S.f.region, S.f.hours, S.f.use_ai, S.f.query]);
+async function load(fresh = false) {
+  const key = digestKey();
+  S.loading = true; S.error = '';
+  refreshDigestParts();
+  try {
+    const d = await api('POST', '/api/digest', { category: S.f.category, region: S.f.region,
+      hours: S.f.hours, use_ai: S.f.use_ai, query: S.f.query, fresh });
+    if (key !== digestKey()) return;           // filters changed while loading
+    S.digest = d; S.digestKey = key;
+    S.f.sources.clear(); S.shown = 30;
+  } catch (e) {
+    if (key === digestKey()) S.error = e.message;
+  } finally {
+    if (key === digestKey()) { S.loading = false; refreshDigestParts(); }
+  }
+}
+function ensureDigest() {
+  if (S.digestKey !== digestKey() && !S.loading) load();
+  else refreshDigestParts();
+}
+function visible() {
+  if (!S.digest) return [];
+  const q = S.f.search.trim().toLowerCase();
+  let list = S.digest.stories.filter(s =>
+    (!q || (s.title + ' ' + (s.summary || '') + ' ' + s.source + ' ' + (s.topic || '')).toLowerCase().includes(q)) &&
+    (!S.f.sources.size || S.f.sources.has(s.source)) &&
+    (!S.f.fresh || Date.now() - Date.parse(s.published) < 6 * 3600e3));
+  if (S.f.sort === 'newest') list = [...list].sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+  return list;
+}
+function refreshDigestParts() {
+  if (S.view === 'briefing') { renderHead(); renderStories(); renderInsights(); renderRefine(); }
+  if (S.view === 'trends') { renderHead(); renderTrendsBody(); }
+}
+
+/* ------------------------------ trends maths ------------------------------ */
+const STOP = new Set(`a about above after again against all am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers him his how i if in into is it its itself just me more most my no nor not now of off on once only or other our out over own same she should so some such than that the their them then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your new says say said amid year years week day days first last back gets get make makes made may might one two three news latest live update updates report reports know need top best via video watch as add adds added move moves cut cuts hit hits rise rises fall falls stay stays keep keeps take takes see show shows find finds test tests use uses help helps start starts open opens agree agrees plan plans set sets need needs want wants push pushes lift lifts hold holds goes come comes look looks still now get far more less big`.split(/\s+/));
+function termsOf(title) {
+  const w = (title.match(/[A-Za-z][A-Za-z0-9'\-.]+/g) || []).map(x => x.toLowerCase().replace(/^[.'-]+|[.'-]+$/g, ''))
+    .filter(x => x.length > 2 && !STOP.has(x) && !/^\d+$/.test(x));
+  const t = new Set(w);
+  for (let i = 0; i < w.length - 1; i++) t.add(w[i] + ' ' + w[i + 1]);
+  return t;
+}
+function bucketsFor(hours) {
+  const step = hours <= 24 ? 1 : hours <= 72 ? 3 : 6;
+  const n = Math.ceil(hours / step);
+  return { step, n, start: Date.now() - n * step * 3600e3 };
+}
+const bIdx = (b, t) => Math.min(b.n - 1, Math.max(0, Math.floor((t - b.start) / (b.step * 3600e3))));
+function countBy(list, fn) {
+  const m = new Map();
+  list.forEach(x => { const k = fn(x); if (k) m.set(k, (m.get(k) || 0) + 1); });
+  return [...m].sort((a, b) => b[1] - a[1]);
+}
+function analyze(stories, hours) {
+  const b = bucketsFor(hours);
+  const timeline = Array(b.n).fill(0), tb = new Map(), tot = new Map();
+  for (const s of stories) {
+    const i = bIdx(b, Date.parse(s.published));
+    timeline[i]++;
+    for (const t of termsOf(s.title)) {
+      tot.set(t, (tot.get(t) || 0) + 1);
+      if (!tb.has(t)) tb.set(t, Array(b.n).fill(0));
+      tb.get(t)[i]++;
+    }
+  }
+  let cands = [...tot].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 150);
+  const bigrams = cands.filter(([t]) => t.includes(' '));
+  cands = cands.filter(([t, c]) => t.includes(' ') || !bigrams.some(([bt, bc]) => bc >= c && bt.split(' ').includes(t)));
+  const rn = Math.max(1, Math.floor(b.n / 4));
+  const rows = cands.map(([t, c]) => {
+    const s = tb.get(t);
+    const rr = sum(s.slice(-rn)) / rn;
+    const ro = (sum(s.slice(0, -rn)) / Math.max(1, b.n - rn)) || 0.25;
+    return { term: t, count: c, series: s, change: Math.round((rr / ro - 1) * 100), isNew: sum(s.slice(0, -rn)) === 0 };
+  });
+  return {
+    b, timeline,
+    top: rows.slice(0, 12),
+    rising: rows.filter(r => r.count >= 3 && r.change > 0).sort((x, y) => y.change - x.change).slice(0, 8),
+    sources: countBy(stories, s => s.source).slice(0, 10),
+    topics: countBy(stories, s => s.topic).slice(0, 10),
+  };
+}
+function fmtChange(r) {
+  if (r.isNew) return 'New';
+  return r.change >= 200 ? `${Math.round(r.change / 100 + 1)}× more` : `+${r.change}%`;
+}
+function termSeries(stories, b, term) {
+  const out = Array(b.n).fill(0), q = term.toLowerCase();
+  stories.forEach(s => { if ((s.title + ' ' + (s.summary || '')).toLowerCase().includes(q)) out[bIdx(b, Date.parse(s.published))]++; });
+  return out;
+}
+function bucketLabel(b, i) {
+  const d = new Date(b.start + i * b.step * 3600e3);
+  return b.step === 1 ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                      : d.toLocaleString([], { weekday: 'short', hour: '2-digit' });
+}
+
+/* ------------------------------ charts (SVG) ------------------------------ */
+function barChart(values, b, label) {
+  const W = 300, H = 100, base = H - 18, max = Math.max(1, ...values), bw = W / values.length;
+  const bars = values.map((v, i) => {
+    const h = Math.max(v ? 2 : 0, (v / max) * (base - 8));
+    return `<rect x="${(i * bw + 1).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="var(--accent)" opacity="${i >= values.length - Math.max(1, Math.floor(values.length / 4)) ? 1 : .55}"><title>${esc(bucketLabel(b, i))}: ${v}</title></rect>`;
+  }).join('');
+  const ticks = [0, Math.floor(values.length / 2), values.length - 1].map((i, k) =>
+    `<text x="${k === 0 ? 0 : k === 1 ? W / 2 : W}" y="${H - 3}" text-anchor="${k === 0 ? 'start' : k === 1 ? 'middle' : 'end'}">${esc(bucketLabel(b, i))}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+    <line x1="0" x2="${W}" y1="${base + .5}" y2="${base + .5}" stroke="var(--rule-2)"/>${bars}${ticks}
+    <text x="${W}" y="9" text-anchor="end">peak ${max}</text></svg>`;
+}
+function spark(values, color = 'var(--accent)') {
+  const W = 60, H = 18, max = Math.max(1, ...values), n = values.length;
+  const pts = values.map((v, i) => `${(n === 1 ? W / 2 : (i / (n - 1)) * W).toFixed(1)},${(H - 2 - (v / max) * (H - 4)).toFixed(1)}`).join(' ');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function lineChart(series, b, label) {
+  const W = 680, H = 230, L = 30, R = 8, T = 10, B = 26;
+  const n = b.n, max = Math.max(1, ...series.flatMap(s => s.values));
+  const x = i => L + (n === 1 ? (W - L - R) / 2 : (i / (n - 1)) * (W - L - R));
+  const y = v => T + (1 - v / max) * (H - T - B);
+  const grid = [0, .5, 1].map(f => { const v = Math.round(max * f); return `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; }).join('');
+  const tickIdx = n <= 6 ? [...Array(n).keys()] : [0, Math.round(n * .25), Math.round(n * .5), Math.round(n * .75), n - 1];
+  const ticks = tickIdx.map((i, k) => `<text x="${x(i)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === tickIdx.length - 1 ? 'end' : 'middle'}">${esc(bucketLabel(b, i))}</text>`).join('');
+  const lines = series.map((s, k) => {
+    const pts = s.values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const area = k === 0 && series.length === 1 ? `<polygon points="${x(0)},${y(0)} ${pts} ${x(n - 1)},${y(0)}" fill="${s.color}" opacity=".12"/>` : '';
+    return `${area}<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${grid}${lines}${ticks}</svg>`;
+}
+
+/* ------------------------------ filters UI ------------------------------ */
+function filtersHTML(withRefine) {
+  const cats = S.catalog.categories.map(c => `<option ${c.name === S.f.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  const regs = S.catalog.regions.map(r => `<option value="${r.code}" ${r.code === S.f.region ? 'selected' : ''}>${esc(r.label)}</option>`).join('');
+  const hrs = HOURS.map(([h, l]) => `<option value="${h}" ${h === S.f.hours ? 'selected' : ''}>${l}</option>`).join('');
+  return `<div class="filters">
+    <div class="row1">
+      <label class="field"><span>Category</span><select class="input" data-f="category">${cats}</select></label>
+      <label class="field"><span>Region</span><select class="input" data-f="region">${regs}</select></label>
+      <label class="field"><span>Time window</span><select class="input" data-f="hours">${hrs}</select></label>
+      <div class="tail">
+        <label class="switch"><input type="checkbox" data-f="use_ai" ${S.f.use_ai ? 'checked' : ''}> AI summaries</label>
+        <div style="display:flex;gap:8px">
+          <button class="btn" data-act="refresh" title="Fetch the feeds again">${ICON.refresh}<span>Refresh</span></button>
+          <button class="btn primary" data-act="email">${ICON.mail}<span>Email digest</span></button>
+        </div>
+      </div>
+    </div>
+    ${withRefine ? '<div class="row2" id="refine"></div><div id="queryOn"></div>' : ''}
+  </div>`;
+}
+function renderRefine() {
+  const el = $('#refine');
+  if (!el) return;
+  const nSrc = S.f.sources.size;
+  const active = document.activeElement && document.activeElement.id === 'searchBox';
+  el.innerHTML = `
+    <div class="search">${ICON.search}<input id="searchBox" class="input" type="search" placeholder="Filter stories, or press Enter to search all feeds" value="${esc(S.f.search)}" aria-label="Search stories"></div>
+    <div class="popwrap"><button class="chip" data-act="sources" aria-pressed="${nSrc > 0}" aria-haspopup="true">${ICON.filter}${nSrc ? `${nSrc} source${nSrc > 1 ? 's' : ''}` : 'All sources'}</button><div id="pop"></div></div>
+    <div class="seg" role="group" aria-label="Sort">
+      <button data-act="sort" data-v="relevance" aria-pressed="${S.f.sort === 'relevance'}">Most relevant</button>
+      <button data-act="sort" data-v="newest" aria-pressed="${S.f.sort === 'newest'}">Newest</button>
+    </div>
+    <button class="chip" data-act="fresh" aria-pressed="${S.f.fresh}">Past 6 hours only</button>
+    ${S.digest?.stories.some(s => s.topic) ? `<button class="chip" data-act="group" aria-pressed="${S.f.group}">Group by topic</button>` : ''}`;
+  if (active) { const sb = $('#searchBox'); sb.focus(); sb.setSelectionRange(sb.value.length, sb.value.length); }
+  $('#queryOn').innerHTML = S.f.query ? `<div class="query-on">Searching all ${esc(S.f.category)} feeds for <strong>“${esc(S.f.query)}”</strong> <button class="btn quiet sm" data-act="clear-query">Clear search</button></div>` : '';
+}
+function openPop() {
+  const pop = $('#pop');
+  if (!pop || !S.digest) return;
+  const counts = countBy(S.digest.stories, s => s.source);
+  pop.innerHTML = `<div class="pop" role="dialog" aria-label="Filter by source">
+    ${counts.map(([s, c]) => `<label><input type="checkbox" data-src="${esc(s)}" ${S.f.sources.has(s) ? 'checked' : ''}> ${esc(s)}<span class="c">${c}</span></label>`).join('') || '<p class="muted" style="padding:8px">No sources yet.</p>'}
+    <div class="pop-foot"><button class="btn quiet sm" data-act="src-clear">Show all sources</button><button class="btn sm" data-act="pop-close">Done</button></div></div>`;
+}
+function closePop() { const p = $('#pop'); if (p) p.innerHTML = ''; }
+
+/* ------------------------------ BRIEFING ------------------------------ */
+function viewBriefing() {
+  $('#view').innerHTML = `<div id="head"></div>${filtersHTML(true)}
+    <div class="brief-grid"><section class="stories" id="stories" aria-live="polite"></section><aside class="insights" id="insights" aria-label="Insights"></aside></div>`;
+  ensureDigest();
+}
+function renderHead() {
+  const h = $('#head');
+  if (!h) return;
+  const d = S.digest;
+  const date = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+  let sub = `${date}. ${regionLabel(S.f.region)}.`;
+  if (d && !S.loading) sub += ` Updated ${Date.now() - Date.parse(d.generated_at) < 60000 ? 'just now' : relTime(d.generated_at)} from ${d.feeds.ok} of ${d.feeds.total} feeds${d.used_ai ? ', summarised by Gemini' : ''}.`;
+  h.innerHTML = `<div class="page-head"><div><h1>${S.view === 'trends' ? `Trends in ${esc(S.f.category)}` : esc(S.f.category)}</h1><p class="sub">${esc(sub)}</p></div></div>`;
+}
+function renderStories() {
+  const el = $('#stories');
+  if (!el) return;
+  if (S.loading) {
+    const cat = S.catalog.categories.find(c => c.name === S.f.category);
+    const n = cat ? cat.curated + (S.f.region === 'PUB' ? 0 : 10) : '';
+    el.innerHTML = `<p class="status-line">Reading ${n} feeds${S.f.use_ai ? ' and writing summaries' : ''}. This takes up to a minute the first time.</p><div class="loadbar"><i></i></div>
+      ${Array(5).fill('<div class="ghost-row"><i></i><div><i style="width:80%"></i><i style="width:55%"></i></div></div>').join('')}`;
+    return;
+  }
+  if (S.error) {
+    el.innerHTML = `<div class="empty"><h3>The briefing didn’t load</h3><p>${esc(S.error)}</p><button class="btn" data-act="refresh">Try again</button></div>`;
+    return;
+  }
+  if (!S.digest) { el.innerHTML = ''; return; }
+  const list = visible();
+  if (!S.digest.stories.length) {
+    el.innerHTML = `<div class="empty"><h3>Nothing new in this window</h3><p>No stories were published in ${esc(HOURS.find(h => h[0] === S.f.hours)?.[1].toLowerCase() || 'this window')} for this category and region.</p><button class="btn" data-act="widen">Look at the last 2 days</button></div>`;
+    return;
+  }
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><h3>No stories match these filters</h3><p>${S.digest.stories.length} stories are loaded, but none match your search or source filters.</p><button class="btn" data-act="clear-filters">Clear filters</button></div>`;
+    return;
+  }
+  const shown = list.slice(0, S.shown);
+  const row = (s, lead) => {
+    const fresh = Date.now() - Date.parse(s.published) < 6 * 3600e3;
+    return `<article class="story ${lead ? 'lead' : ''}">
+      <div class="age ${fresh ? 'fresh' : ''}" title="${esc(new Date(s.published).toLocaleString())}">${ageShort(s.published)}</div>
+      <div>
+        <h3><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></h3>
+        <div class="meta"><span class="src">${esc(s.source)}</span><span>${esc(clock(s.published, { day: 'numeric', month: 'short' }))}</span>${s.topic ? `<span class="badge">${esc(s.topic)}</span>` : ''}</div>
+        ${s.summary ? `<p class="sum">${esc(s.summary)}</p>` : ''}
+      </div>
+      <label class="pick"><input type="checkbox" data-pick="${esc(s.url)}" ${S.selected.has(s.url) ? 'checked' : ''}><span class="sr">Select “${esc(s.title)}” for email</span></label>
+    </article>`;
+  };
+  let html = `<p class="status-line"><span>${list.length === S.digest.stories.length ? `${list.length} stories` : `${list.length} of ${S.digest.stories.length} stories`}${S.digest.cached ? ', from a recent fetch' : ''}</span><span>Tick stories to email just those</span></p>`;
+  if (S.f.group && list.some(s => s.topic)) {
+    const groups = new Map();
+    shown.forEach(s => { const k = s.topic || 'Other'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
+    let first = true;
+    for (const [k, g] of groups) { html += `<h2 class="group-h">${esc(k)}</h2>` + g.map(s => { const r = row(s, first); first = false; return r; }).join(''); }
+  } else {
+    html += shown.map((s, i) => row(s, i === 0)).join('');
+  }
+  if (list.length > S.shown) html += `<div class="more"><button class="btn" data-act="more">Show ${Math.min(30, list.length - S.shown)} more</button></div>`;
+  el.innerHTML = html;
+}
+function renderInsights() {
+  const el = $('#insights');
+  if (!el) return;
+  if (S.loading || S.error || !S.digest || !S.digest.stories.length) { el.innerHTML = ''; return; }
+  const list = visible();
+  const a = analyze(list, S.f.hours);
+  const unit = a.b.step === 1 ? 'hour' : `${a.b.step} hours`;
+  const maxSrc = a.sources[0]?.[1] || 1;
+  el.innerHTML = `
+    <section class="ins"><h2>Story volume</h2><p class="hint">Stories per ${unit}. The darker bars are the most recent quarter.</p>${barChart(a.timeline, a.b, 'Stories over time')}</section>
+    <section class="ins"><h2>Rising terms</h2><p class="hint">Mentioned more often recently. Select one to filter.</p>
+      <div class="terms">${a.rising.length ? a.rising.map(r => `<button class="term" data-act="term" data-term="${esc(r.term)}"><span class="t">${esc(r.term)}</span>${spark(r.series, 'var(--ochre)')}<span class="ch">${fmtChange(r)}</span></button>`).join('')
+        : a.top.slice(0, 6).map(r => `<button class="term" data-act="term" data-term="${esc(r.term)}"><span class="t">${esc(r.term)}</span>${spark(r.series)}<span class="ch flat">${r.count}</span></button>`).join('') || '<p class="hint">Not enough repeated terms yet.</p>'}</div></section>
+    <section class="ins"><h2>Top sources</h2><p class="hint">Select a source to show only its stories.</p>
+      <div class="bars">${a.sources.slice(0, 8).map(([s, c]) => `<button class="bar" data-act="src" data-src="${esc(s)}" aria-pressed="${S.f.sources.has(s)}"><span class="name">${esc(s)}</span><span class="n">${c}</span><span class="track"><i style="width:${(c / maxSrc) * 100}%"></i></span></button>`).join('')}</div></section>
+    ${a.topics.length ? `<section class="ins"><h2>Topics</h2><p class="hint">Labels written by Gemini.</p><div class="bars">${a.topics.slice(0, 6).map(([t, c]) => `<button class="bar" data-act="term" data-term="${esc(t)}"><span class="name">${esc(t)}</span><span class="n">${c}</span><span class="track"><i style="width:${(c / a.topics[0][1]) * 100}%;background:var(--c3)"></i></span></button>`).join('')}</div></section>` : ''}`;
+}
+
+/* ------------------------------ selection + email ------------------------------ */
+function renderSelbar() {
+  const n = S.selected.size;
+  $('#selbar').innerHTML = n && (S.view === 'briefing') ? `<div class="selbar" role="region" aria-label="Selected stories"><span>${n} selected</span>
+    <button class="btn primary sm" data-act="email-selected">${ICON.mail}Email selected</button>
+    <button class="btn quiet sm" data-act="clear-sel">Clear</button></div>` : '';
+}
+function openEmail(mode = 'list') {
+  if (!S.digest || !S.digest.stories.length) { toast('Load a briefing with stories first.', true); return; }
+  const list = visible();
+  const nSel = S.selected.size;
+  const def = `${S.f.category} briefing, ${new Date().toLocaleDateString([], { day: 'numeric', month: 'short' })}`;
+  modal({
+    title: 'Email this briefing',
+    sub: 'Recipients get a clean HTML email with headlines, sources and summaries.',
+    body: `<form class="stack" id="emailForm">
+      <label class="field"><span>To</span><input class="input" name="to" value="${esc(S.user.email)}" placeholder="name@company.com, another@company.com"></label>
+      <p class="muted" style="margin:-8px 0 0;font-size:12px">Separate addresses with commas. ${isAdmin() ? 'Admins can send to up to 50 people.' : 'You can send to up to 5 people, 20 times a day.'}</p>
+      <label class="field"><span>Subject</span><input class="input" name="subject" value="${esc(def)}"></label>
+      <fieldset style="border:0;padding:0;margin:0" class="stack"><legend class="field"><span>Stories to include</span></legend>
+        <label class="radio"><input type="radio" name="which" value="sel" ${mode === 'sel' && nSel ? 'checked' : ''} ${nSel ? '' : 'disabled'}> ${nSel ? `The ${nSel} stor${nSel > 1 ? 'ies' : 'y'} you selected` : 'Stories you tick in the list (none yet)'}</label>
+        <label class="radio"><input type="radio" name="which" value="list" ${mode !== 'sel' || !nSel ? 'checked' : ''}> The top
+          <select class="input" name="count" style="width:auto;height:30px;display:inline-block">${[5, 10, 15, 20, 30, 50].map(n => `<option ${n === 10 ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          stories in the list as filtered now (${list.length} available)</label>
+      </fieldset>
+      <p class="form-err" id="emailErr"></p></form>`,
+    actions: [{ label: 'Cancel' }, { label: 'Send email', primary: true, run: async () => {
+      const fd = new FormData($('#emailForm'));
+      const stories = (fd.get('which') === 'sel' ? [...S.selected.values()] : list.slice(0, +fd.get('count')))
+        .map(s => ({ title: s.title, url: s.url, source: s.source, published: s.published, summary: s.summary || '', topic: s.topic || '' }));
+      try {
+        const r = await api('POST', '/api/email', { recipients: fd.get('to'), subject: fd.get('subject'), title: `${S.f.category} briefing`, stories });
+        toast(`Sent ${r.stories} stories to ${r.sent_to.length} recipient${r.sent_to.length > 1 ? 's' : ''}.`);
+        return true;
+      } catch (e) { $('#emailErr').textContent = e.message; return false; }
+    } }],
+  });
+}
+
+/* ------------------------------ modal ------------------------------ */
+function modal({ title, sub = '', body, actions, wide = false }) {
+  const root = $('#modalRoot');
+  const prev = document.activeElement;
+  root.innerHTML = `<div class="overlay" data-act="modal-bg"><div class="dialog ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <header><h2 id="dlgTitle">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</header>
+    <div class="dbody">${body}</div>
+    <footer>${actions.map((a, i) => `<button class="btn ${a.primary ? 'primary' : ''} ${a.danger ? 'danger' : ''}" data-mi="${i}">${esc(a.label)}</button>`).join('')}</footer></div></div>`;
+  const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey); prev && prev.focus && prev.focus(); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  $$('[data-mi]', root).forEach(b => b.addEventListener('click', async () => {
+    const a = actions[+b.dataset.mi];
+    if (!a.run) return close();
+    b.disabled = true;
+    const ok = await a.run();
+    b.disabled = false;
+    if (ok !== false) close();
+  }));
+  $('.overlay', root).addEventListener('click', e => { if (e.target.classList.contains('overlay')) close(); });
+  const first = $('input,select,textarea', root) || $('[data-mi]', root);
+  first && first.focus();
+  $$('form', root).forEach(f => f.addEventListener('submit', e => { e.preventDefault(); $(`[data-mi="${actions.findIndex(a => a.primary)}"]`, root)?.click(); }));
+}
+function confirmBox(title, text, label, fn) {
+  modal({ title, body: `<p style="margin:0;color:var(--ink-2)">${esc(text)}</p>`,
+    actions: [{ label: 'Cancel' }, { label, primary: true, run: fn }] });
+}
+
+/* ------------------------------ TRENDS ------------------------------ */
+function viewTrends() {
+  $('#view').innerHTML = `<div id="head"></div>${filtersHTML(false)}<div id="trendsBody"></div>`;
+  ensureDigest();
+}
+function renderTrendsBody() {
+  const el = $('#trendsBody');
+  if (!el) return;
+  if (S.loading) { el.innerHTML = '<div class="loadbar" style="margin-top:28px"><i></i></div><p class="muted">Reading feeds…</p>'; return; }
+  if (S.error) { el.innerHTML = `<div class="empty"><h3>Trends didn’t load</h3><p>${esc(S.error)}</p><button class="btn" data-act="refresh">Try again</button></div>`; return; }
+  if (!S.digest || !S.digest.stories.length) { el.innerHTML = '<div class="empty"><h3>No stories to chart</h3><p>Try a wider time window or another region.</p></div>'; return; }
+  const list = S.digest.stories;
+  const a = analyze(list, S.f.hours);
+  const peakI = a.timeline.indexOf(Math.max(...a.timeline));
+  if (!S.compare) S.compare = a.top.slice(0, 3).map(t => t.term).join(', ');
+  const terms = S.compare.split(',').map(t => t.trim()).filter(Boolean).slice(0, 4);
+  const colors = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+  const series = terms.map((t, i) => ({ label: t, color: colors[i], values: termSeries(list, a.b, t) }));
+  const maxSrc = a.sources[0]?.[1] || 1;
+  const window = HOURS.find(h => h[0] === S.f.hours)?.[1].toLowerCase() || '';
+  el.innerHTML = `
+    <div class="section"><p class="prose-stat">${list.length} stories in the ${esc(window)}, from ${a.sources.length >= 10 ? 'more than 10' : a.sources.length} sources. Coverage peaked around ${esc(bucketLabel(a.b, peakI))}${a.rising[0] ? `, and “${esc(a.rising[0].term)}” is gaining fastest` : ''}.</p>
+      <div class="panel">${lineChart([{ label: 'All stories', color: 'var(--c1)', values: a.timeline }], a.b, 'Story volume over time')}</div></div>
+    <div class="section"><h2>Compare terms</h2><p class="hint">Mentions in headlines and summaries over time. Up to four terms.</p>
+      <form class="cmp" id="cmpForm"><input class="input" name="terms" value="${esc(S.compare)}" aria-label="Terms to compare, separated by commas" placeholder="e.g. rate cut, inflation, rupee"><button class="btn primary">Compare</button></form>
+      <div class="panel">${lineChart(series, a.b, 'Term mentions over time')}<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)}, ${sum(s.values)} mentions</span>`).join('')}</div></div></div>
+    <div class="section twocol">
+      <div><h2 style="font-size:15px;margin:0 0 10px">Most mentioned</h2><div class="panel flush tablewrap"><table class="t"><thead><tr><th>Term</th><th>Mentions</th><th>Over time</th></tr></thead><tbody>
+        ${a.top.map(r => `<tr><td><button class="btn quiet sm" style="padding:0" data-act="cmp-add" data-term="${esc(r.term)}">${esc(r.term)}</button></td><td class="num">${r.count}</td><td>${spark(r.series)}</td></tr>`).join('')}</tbody></table></div></div>
+      <div><h2 style="font-size:15px;margin:0 0 10px">Gaining fastest</h2><div class="panel flush tablewrap"><table class="t"><thead><tr><th>Term</th><th>Change</th><th>Over time</th></tr></thead><tbody>
+        ${a.rising.length ? a.rising.map(r => `<tr><td><button class="btn quiet sm" style="padding:0" data-act="cmp-add" data-term="${esc(r.term)}">${esc(r.term)}</button></td><td class="num" style="color:var(--ochre);font-weight:600">${fmtChange(r)}</td><td>${spark(r.series, 'var(--ochre)')}</td></tr>`).join('') : '<tr><td colspan="3" class="muted">No term is rising clearly yet. Try a longer window.</td></tr>'}</tbody></table></div></div>
+    </div>
+    <div class="section twocol">
+      <div><h2 style="font-size:15px;margin:0 0 10px">Share by source</h2><div class="panel bars">${a.sources.map(([s, c]) => `<div class="bar" style="cursor:default"><span class="name">${esc(s)}</span><span class="n">${c}</span><span class="track"><i style="width:${(c / maxSrc) * 100}%"></i></span></div>`).join('')}</div></div>
+      <div><h2 style="font-size:15px;margin:0 0 10px">Share by topic</h2><div class="panel bars">${a.topics.length ? a.topics.map(([t, c]) => `<div class="bar" style="cursor:default"><span class="name">${esc(t)}</span><span class="n">${c}</span><span class="track"><i style="width:${(c / a.topics[0][1]) * 100}%;background:var(--c3)"></i></span></div>`).join('') : '<p class="muted" style="margin:0">Turn on AI summaries to label stories by topic.</p>'}</div></div>
+    </div>`;
+  $('#cmpForm').addEventListener('submit', e => { e.preventDefault(); S.compare = new FormData(e.target).get('terms'); renderTrendsBody(); });
+}
+
+/* ------------------------------ SCHEDULES (admin) ------------------------------ */
+async function viewSchedules() {
+  $('#view').innerHTML = `<div class="page-head"><div><h1>Schedules</h1><p class="sub">Send a briefing by email at set times. Only admins can see and change schedules.</p></div><div class="actions"><button class="btn primary" data-act="sch-new">New schedule</button></div></div><div id="schBody"><div class="loadbar"><i></i></div></div>`;
+  try {
+    const [list, runs] = await Promise.all([api('GET', '/api/schedules'), api('GET', '/api/admin/runs')]);
+    S.schedules = list;
+    const dayText = s => s.days.length === 7 ? 'Every day' : (s.days.length === 5 && ['mon','tue','wed','thu','fri'].every(d => s.days.includes(d))) ? 'Weekdays' : s.days.map(d => d[0].toUpperCase() + d.slice(1)).join(', ');
+    const status = s => !s.last_status ? '<span class="badge">Not run yet</span>' : s.last_status === 'sent' ? '<span class="badge ok">Sent</span>' : '<span class="badge bad">Failed</span>';
+    $('#schBody').innerHTML = `
+      ${list.length ? `<div class="panel flush tablewrap"><table class="t"><thead><tr><th>Schedule</th><th>When</th><th>Next send</th><th>Recipients</th><th>Last run</th><th>On</th><th></th></tr></thead><tbody>
+      ${list.map(s => `<tr>
+        <td><strong>${esc(s.name)}</strong><span class="sec">${esc(s.category)}, ${esc(regionLabel(s.region))}, top ${s.limit}${s.query ? `, “${esc(s.query)}”` : ''}</span></td>
+        <td class="num">${esc(s.time)}<span class="sec">${esc(dayText(s))}, ${esc(s.timezone)}</span></td>
+        <td>${s.next_run ? `${esc(new Intl.DateTimeFormat([], { timeZone: s.timezone, weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(s.next_run)))}<span class="sec">${esc(relTime(s.next_run))}</span>` : '<span class="muted">Paused</span>'}</td>
+        <td>${s.recipients.length}<span class="sec" title="${esc(s.recipients.join(', '))}">${esc(s.recipients[0])}${s.recipients.length > 1 ? ` and ${s.recipients.length - 1} more` : ''}</span></td>
+        <td>${status(s)}${s.last_run ? `<span class="sec">${esc(relTime(s.last_run))}</span>` : ''}</td>
+        <td><label class="switch" style="height:auto"><input type="checkbox" data-act="sch-toggle" data-id="${s.id}" ${s.enabled ? 'checked' : ''} aria-label="Schedule on"></label></td>
+        <td class="actions"><button class="btn sm" data-act="sch-run" data-id="${s.id}">Send now</button> <button class="btn quiet sm" data-act="sch-edit" data-id="${s.id}">Edit</button> <button class="btn quiet sm danger" data-act="sch-del" data-id="${s.id}">Delete</button></td>
+      </tr>`).join('')}</tbody></table></div>`
+      : `<div class="empty"><h3>No schedules yet</h3><p>Create one to send a briefing every morning, or on the days you choose.</p><button class="btn primary" data-act="sch-new">New schedule</button></div>`}
+      <div class="section"><h2>Recent runs</h2><p class="hint">The last 100 sends, from the timer or from “Send now”.</p>
+        <div class="panel flush tablewrap"><table class="t"><thead><tr><th>When</th><th>Schedule</th><th>Result</th><th>Details</th><th>Started by</th></tr></thead><tbody>
+        ${runs.length ? runs.slice(0, 20).map(r => `<tr><td class="num">${esc(new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(r.name || '')}</td><td>${r.status === 'sent' ? '<span class="badge ok">Sent</span>' : '<span class="badge bad">Failed</span>'}</td><td class="muted">${esc(r.detail)}</td><td class="muted">${esc(r.by === 'cron' ? 'Timer' : r.by)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">Nothing has been sent yet.</td></tr>'}
+        </tbody></table></div></div>`;
+  } catch (e) {
+    $('#schBody').innerHTML = `<div class="empty"><h3>Schedules didn’t load</h3><p>${esc(e.message)}</p></div>`;
+  }
+}
+function scheduleForm(s) {
+  const v = s || { name: '', category: S.f.category, region: S.f.region, hours: 24, limit: 10, query: '', use_ai: true, time: '07:30', timezone: 'Asia/Kolkata', days: ['mon','tue','wed','thu','fri'], recipients: [S.user.email], enabled: true };
+  modal({
+    title: s ? 'Edit schedule' : 'New schedule', wide: true,
+    sub: 'The briefing is built fresh at send time with the settings below.',
+    body: `<form class="stack" id="schForm">
+      <label class="field"><span>Name</span><input class="input" name="name" value="${esc(v.name)}" placeholder="Morning tech briefing" required></label>
+      <div class="grid3">
+        <label class="field"><span>Category</span><select class="input" name="category">${S.catalog.categories.map(c => `<option ${c.name === v.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+        <label class="field"><span>Region</span><select class="input" name="region">${S.catalog.regions.map(r => `<option value="${r.code}" ${r.code === v.region ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select></label>
+        <label class="field"><span>Stories from the</span><select class="input" name="hours">${HOURS.map(([h, l]) => `<option value="${h}" ${h === +v.hours ? 'selected' : ''}>${l.toLowerCase()}</option>`).join('')}</select></label>
+      </div>
+      <div class="grid3">
+        <label class="field"><span>Send at</span><input class="input" type="time" name="time" value="${esc(v.time)}" required></label>
+        <label class="field"><span>Time zone</span><select class="input" name="timezone">${[...new Set([v.timezone, ...TZS])].map(t => `<option ${t === v.timezone ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label class="field"><span>Number of stories</span><input class="input" type="number" name="limit" min="1" max="40" value="${v.limit}"></label>
+      </div>
+      <div class="field"><span>Days</span><div class="days">${DAYS.map(([d, l]) => `<label><input type="checkbox" name="days" value="${d}" ${v.days.includes(d) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
+      <label class="field"><span>Only stories about (optional)</span><input class="input" name="query" value="${esc(v.query)}" placeholder="e.g. Snowflake, drilling"></label>
+      <label class="field"><span>Recipients</span><textarea class="input" name="recipients" placeholder="One per line, or separated by commas">${esc(v.recipients.join('\n'))}</textarea></label>
+      <div style="display:flex;gap:24px;flex-wrap:wrap"><label class="switch"><input type="checkbox" name="use_ai" ${v.use_ai ? 'checked' : ''}> AI summaries</label><label class="switch"><input type="checkbox" name="enabled" ${v.enabled ? 'checked' : ''}> Schedule on</label></div>
+      <p class="form-err" id="schErr"></p></form>`,
+    actions: [{ label: 'Cancel' }, { label: s ? 'Save changes' : 'Create schedule', primary: true, run: async () => {
+      const f = $('#schForm'), fd = new FormData(f);
+      const body = { name: fd.get('name').trim(), category: fd.get('category'), region: fd.get('region'), hours: +fd.get('hours'),
+        limit: +fd.get('limit'), query: fd.get('query').trim(), use_ai: f.use_ai.checked, time: fd.get('time'),
+        timezone: fd.get('timezone'), days: fd.getAll('days'), recipients: fd.get('recipients'), enabled: f.enabled.checked };
+      if (!body.name) { $('#schErr').textContent = 'Give the schedule a name.'; return false; }
+      try {
+        await api(s ? 'PUT' : 'POST', s ? `/api/schedules/${s.id}` : '/api/schedules', body);
+        toast(s ? 'Schedule saved.' : 'Schedule created.');
+        viewSchedules();
+        return true;
+      } catch (e) { $('#schErr').textContent = e.message; return false; }
+    } }],
+  });
+}
+
+/* ------------------------------ USERS (admin) ------------------------------ */
+async function viewUsers() {
+  $('#view').innerHTML = `<div class="page-head"><div><h1>Users</h1><p class="sub">Admins manage schedules, users and feeds. Members read and email briefings.</p></div><div class="actions"><button class="btn primary" data-act="user-new">Add user</button></div></div><div id="usrBody"><div class="loadbar"><i></i></div></div>`;
+  try {
+    const users = await api('GET', '/api/users');
+    $('#usrBody').innerHTML = `<div class="panel flush tablewrap"><table class="t"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Added</th><th></th></tr></thead><tbody>
+      ${users.map(u => `<tr><td><strong>${esc(u.name)}</strong>${u.email === S.user.email ? '<span class="sec">You</span>' : ''}</td><td>${esc(u.email)}</td>
+        <td><select class="input" style="height:30px;width:auto" data-role-of="${esc(u.email)}" ${u.email === S.user.email ? 'disabled' : ''} aria-label="Role for ${esc(u.email)}">
+          <option value="user" ${u.role === 'user' ? 'selected' : ''}>Member</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option></select></td>
+        <td class="muted">${u.created_at ? esc(new Date(u.created_at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</td>
+        <td class="actions">${u.email === S.user.email ? '' : `<button class="btn quiet sm" data-act="user-pw" data-email="${esc(u.email)}">Reset password</button> <button class="btn quiet sm danger" data-act="user-del" data-email="${esc(u.email)}">Remove</button>`}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  } catch (e) { $('#usrBody').innerHTML = `<div class="empty"><h3>Users didn’t load</h3><p>${esc(e.message)}</p></div>`; }
+}
+function userForm() {
+  modal({ title: 'Add user', sub: 'Share the password with them; they can change it from Account.',
+    body: `<form class="stack" id="usrForm">
+      <label class="field"><span>Name</span><input class="input" name="name"></label>
+      <label class="field"><span>Email</span><input class="input" name="email" type="email" required></label>
+      <label class="field"><span>Temporary password (8 or more characters)</span><input class="input" name="password" type="text" minlength="8" required></label>
+      <label class="field"><span>Role</span><select class="input" name="role"><option value="user">Member, can read and email briefings</option><option value="admin">Admin, can also manage schedules, users and feeds</option></select></label>
+      <p class="form-err" id="usrErr"></p></form>`,
+    actions: [{ label: 'Cancel' }, { label: 'Add user', primary: true, run: async () => {
+      const fd = new FormData($('#usrForm'));
+      try { await api('POST', '/api/users', Object.fromEntries(fd)); toast('User added.'); viewUsers(); return true; }
+      catch (e) { $('#usrErr').textContent = e.message; return false; }
+    } }] });
+}
+
+/* ------------------------------ FEED HEALTH (admin) ------------------------------ */
+async function viewFeeds() {
+  $('#view').innerHTML = `<div class="page-head"><div><h1>Feed health</h1><p class="sub">Feeds can move or go offline. Check a category to see which feeds failed, then remove or replace them in core/feeds.py.</p></div></div><div id="fhBody"><div class="loadbar"><i></i></div></div>`;
+  try {
+    const { catalog, health } = await api('GET', '/api/admin/health');
+    const curated = sum(catalog.categories.map(c => c.curated));
+    $('#fhBody').innerHTML = `<p class="prose-stat">${catalog.total_feeds.toLocaleString()} feeds in the catalog: ${curated} direct publisher feeds and ${(catalog.total_feeds - curated).toLocaleString()} Google News topic feeds across ${catalog.regions.length - 1} regions.</p>
+      <div class="panel flush tablewrap"><table class="t"><thead><tr><th>Category</th><th>Publisher feeds</th><th>Google News feeds</th><th>Last check</th><th>Failing</th><th></th></tr></thead><tbody>
+      ${catalog.categories.map(c => { const h = health[c.name]; return `<tr id="fh-${esc(c.name.replace(/\W/g, ''))}">
+        <td><strong>${esc(c.name)}</strong></td><td class="num">${c.curated}</td><td class="num">${c.generated}</td>
+        <td class="muted">${h ? `${esc(relTime(h.checked_at))}<span class="sec">${esc(regionLabel(h.region))}</span>` : 'Not checked'}</td>
+        <td>${h ? (h.failed.length ? `<details class="fails"><summary><span class="badge ${h.failed.length > 3 ? 'bad' : 'warn'}">${h.failed.length} of ${h.total}</span></summary><ul>${h.failed.map(f => `<li>${esc(f.url)}<br>${esc(f.error)}</li>`).join('')}</ul></details>` : `<span class="badge ok">All ${h.total} working</span>`) : ''}</td>
+        <td class="actions"><button class="btn sm" data-act="fh-check" data-cat="${esc(c.name)}">Check now</button></td></tr>`; }).join('')}
+      </tbody></table></div>`;
+  } catch (e) { $('#fhBody').innerHTML = `<div class="empty"><h3>Feed health didn’t load</h3><p>${esc(e.message)}</p></div>`; }
+}
+
+/* ------------------------------ ACCOUNT ------------------------------ */
+function viewAccount() {
+  const p = S.user.prefs || {};
+  $('#view').innerHTML = `<div class="page-head"><div><h1>Account</h1><p class="sub">${esc(S.user.email)}, ${isAdmin() ? 'admin' : 'member'}.</p></div></div>
+    <div class="twocol" style="max-width:980px">
+      <form class="panel stack" id="prefForm"><div><h2 style="margin:0;font-size:15px">Briefing defaults</h2><p class="muted" style="margin:2px 0 0;font-size:13px">What you see first when you sign in.</p></div>
+        <label class="field"><span>Category</span><select class="input" name="category">${S.catalog.categories.map(c => `<option ${c.name === (p.category || S.f.category) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+        <label class="field"><span>Region</span><select class="input" name="region">${S.catalog.regions.map(r => `<option value="${r.code}" ${r.code === (p.region || S.f.region) ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select></label>
+        <label class="field"><span>Time window</span><select class="input" name="hours">${HOURS.map(([h, l]) => `<option value="${h}" ${h === (p.hours || S.f.hours) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="switch"><input type="checkbox" name="use_ai" ${(p.use_ai ?? S.f.use_ai) ? 'checked' : ''}> AI summaries</label>
+        <div><button class="btn primary">Save defaults</button></div></form>
+      <form class="panel stack" id="pwForm"><div><h2 style="margin:0;font-size:15px">Password</h2><p class="muted" style="margin:2px 0 0;font-size:13px">Use 8 or more characters.</p></div>
+        <label class="field"><span>Current password</span><input class="input" type="password" name="current" autocomplete="current-password" required></label>
+        <label class="field"><span>New password</span><input class="input" type="password" name="new" autocomplete="new-password" minlength="8" required></label>
+        <p class="form-err" id="pwErr"></p>
+        <div><button class="btn primary">Change password</button></div></form>
+    </div>`;
+  $('#prefForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      S.user = await api('PUT', '/api/me/prefs', { category: fd.get('category'), region: fd.get('region'), hours: +fd.get('hours'), use_ai: e.target.use_ai.checked });
+      Object.assign(S.f, { category: S.user.prefs.category, region: S.user.prefs.region, hours: S.user.prefs.hours, use_ai: S.user.prefs.use_ai });
+      toast('Defaults saved.');
+    } catch (err) { toast(err.message, true); }
+  });
+  $('#pwForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try { await api('PUT', '/api/me/password', Object.fromEntries(fd)); e.target.reset(); $('#pwErr').textContent = ''; toast('Password changed.'); }
+    catch (err) { $('#pwErr').textContent = err.message; }
+  });
+}
+
+/* ------------------------------ events ------------------------------ */
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.f) {
+    const k = t.dataset.f;
+    S.f[k] = k === 'hours' ? +t.value : k === 'use_ai' ? t.checked : t.value;
+    if (k === 'category' || k === 'region') { S.f.query = ''; S.f.search = ''; S.compare = ''; }
+    S.selected.clear(); renderSelbar();
+    load();
+  } else if (t.dataset.src !== undefined && t.closest('.pop')) {
+    t.checked ? S.f.sources.add(t.dataset.src) : S.f.sources.delete(t.dataset.src);
+    S.shown = 30; renderStories(); renderInsights();
+    const chip = $('[data-act="sources"]'); const n = S.f.sources.size;
+    chip.setAttribute('aria-pressed', n > 0); chip.innerHTML = `${ICON.filter}${n ? `${n} source${n > 1 ? 's' : ''}` : 'All sources'}`;
+  } else if (t.dataset.pick !== undefined) {
+    const s = S.digest.stories.find(x => x.url === t.dataset.pick);
+    t.checked ? S.selected.set(s.url, s) : S.selected.delete(s.url);
+    renderSelbar();
+  } else if (t.dataset.act === 'sch-toggle') {
+    const s = S.schedules.find(x => x.id === t.dataset.id);
+    const { id, next_run, last_run, last_status, last_detail, created_at, created_by, ...rest } = s;
+    api('PUT', `/api/schedules/${id}`, { ...rest, enabled: t.checked }).then(() => { toast(t.checked ? 'Schedule turned on.' : 'Schedule paused.'); viewSchedules(); }).catch(err => toast(err.message, true));
+  } else if (t.dataset.roleOf) {
+    api('PATCH', `/api/users/${encodeURIComponent(t.dataset.roleOf)}`, { role: t.value })
+      .then(() => toast(`Role changed to ${t.value === 'admin' ? 'admin' : 'member'}.`)).catch(err => { toast(err.message, true); viewUsers(); });
+  }
+});
+let searchTimer;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'searchBox') return;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { S.f.search = e.target.value; S.shown = 30; renderStories(); renderInsights(); }, 160);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'searchBox' && e.key === 'Enter' && e.target.value.trim()) {
+    S.f.query = e.target.value.trim(); S.f.search = ''; load();
+  }
+});
+document.addEventListener('click', async e => {
+  if (!e.target.closest('.popwrap')) closePop();
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  const find = () => S.schedules.find(x => x.id === id);
+  switch (act) {
+    case 'nav': { const open = !$('#app').classList.contains('nav-open'); $('#app').classList.toggle('nav-open', open); $('.scrim').hidden = !open; break; }
+    case 'theme': cycleTheme(); break;
+    case 'signout': signOut(); break;
+    case 'demo-login': await doLogin(el.dataset.email, 'demo1234'); break;
+    case 'refresh': load(true); break;
+    case 'email': openEmail('list'); break;
+    case 'email-selected': openEmail('sel'); break;
+    case 'clear-sel': S.selected.clear(); renderSelbar(); renderStories(); break;
+    case 'sources': $('#pop').innerHTML ? closePop() : openPop(); break;
+    case 'pop-close': closePop(); break;
+    case 'src-clear': S.f.sources.clear(); closePop(); renderRefine(); renderStories(); renderInsights(); break;
+    case 'src': { const s = el.dataset.src; S.f.sources.has(s) ? S.f.sources.delete(s) : S.f.sources.add(s); S.shown = 30; renderRefine(); renderStories(); renderInsights(); break; }
+    case 'sort': S.f.sort = el.dataset.v; renderRefine(); renderStories(); break;
+    case 'fresh': S.f.fresh = !S.f.fresh; renderRefine(); renderStories(); renderInsights(); break;
+    case 'group': S.f.group = !S.f.group; renderRefine(); renderStories(); break;
+    case 'term': S.f.search = el.dataset.term; S.shown = 30; renderRefine(); renderStories(); renderInsights(); window.scrollTo({ top: 0 }); break;
+    case 'clear-query': S.f.query = ''; load(); break;
+    case 'clear-filters': S.f.search = ''; S.f.sources.clear(); S.f.fresh = false; renderRefine(); renderStories(); renderInsights(); break;
+    case 'widen': S.f.hours = 48; viewBriefing(); break;
+    case 'more': S.shown += 30; renderStories(); break;
+    case 'cmp-add': { const terms = S.compare.split(',').map(t => t.trim()).filter(Boolean); if (!terms.includes(el.dataset.term)) terms.push(el.dataset.term); S.compare = terms.slice(-4).join(', '); renderTrendsBody(); window.scrollTo({ top: 0 }); break; }
+    case 'sch-new': scheduleForm(null); break;
+    case 'sch-edit': scheduleForm(find()); break;
+    case 'sch-del': confirmBox('Delete this schedule?', `“${find().name}” will stop sending. This can’t be undone.`, 'Delete schedule', async () => {
+      try { await api('DELETE', `/api/schedules/${id}`); toast('Schedule deleted.'); viewSchedules(); } catch (err) { toast(err.message, true); } }); break;
+    case 'sch-run': {
+      el.disabled = true; el.textContent = 'Sending…';
+      try { const r = await api('POST', `/api/schedules/${id}/run`); toast(r.status === 'sent' ? `Sent: ${r.detail}.` : `Failed: ${r.detail}`, r.status !== 'sent'); }
+      catch (err) { toast(err.message, true); }
+      viewSchedules(); break;
+    }
+    case 'user-new': userForm(); break;
+    case 'user-del': confirmBox('Remove this user?', `${el.dataset.email} won’t be able to sign in.`, 'Remove user', async () => {
+      try { await api('DELETE', `/api/users/${encodeURIComponent(el.dataset.email)}`); toast('User removed.'); viewUsers(); } catch (err) { toast(err.message, true); } }); break;
+    case 'user-pw': modal({ title: 'Reset password', sub: el.dataset.email,
+      body: `<form class="stack" id="rpForm"><label class="field"><span>New password (8 or more characters)</span><input class="input" name="password" type="text" minlength="8" required></label><p class="form-err" id="rpErr"></p></form>`,
+      actions: [{ label: 'Cancel' }, { label: 'Reset password', primary: true, run: async () => {
+        try { await api('PATCH', `/api/users/${encodeURIComponent(el.dataset.email)}`, { password: new FormData($('#rpForm')).get('password') }); toast('Password reset.'); return true; }
+        catch (err) { $('#rpErr').textContent = err.message; return false; } } }] }); break;
+    case 'fh-check': {
+      el.disabled = true; el.textContent = 'Checking…';
+      try { const r = await api('POST', `/api/admin/health/${encodeURIComponent(el.dataset.cat)}?region=IN`); toast(`${r.total - r.failed.length} of ${r.total} feeds working.`); }
+      catch (err) { toast(err.message, true); }
+      viewFeeds(); break;
+    }
+  }
+});
+
+/* ======================================================================
+   DEMO BACKEND (only used when DEMO is true). Sample data, nothing real.
+   ====================================================================== */
+const DEMO_CATALOG = {"categories":[{"name":"Top Stories","curated":12,"generated":100},{"name":"World","curated":13,"generated":100},{"name":"India","curated":15,"generated":100},{"name":"Business & Markets","curated":19,"generated":100},{"name":"Technology","curated":28,"generated":100},{"name":"Artificial Intelligence","curated":23,"generated":100},{"name":"Data & Analytics","curated":11,"generated":100},{"name":"Security","curated":15,"generated":100},{"name":"Science","curated":17,"generated":100},{"name":"Space","curated":9,"generated":100},{"name":"Health","curated":12,"generated":100},{"name":"Climate & Energy","curated":7,"generated":100},{"name":"Oil, Gas & Drilling","curated":4,"generated":100},{"name":"Developer & Startups","curated":15,"generated":100},{"name":"Crypto & Fintech","curated":6,"generated":100},{"name":"HR & Work","curated":5,"generated":100},{"name":"US Politics & Government","curated":14,"generated":100},{"name":"UK","curated":6,"generated":100},{"name":"Sports","curated":5,"generated":100},{"name":"Entertainment & Culture","curated":10,"generated":100}],"regions":[{"code":"IN","label":"India"},{"code":"US","label":"United States"},{"code":"GB","label":"United Kingdom"},{"code":"AU","label":"Australia"},{"code":"CA","label":"Canada"},{"code":"SG","label":"Singapore"},{"code":"IE","label":"Ireland"},{"code":"NZ","label":"New Zealand"},{"code":"ZA","label":"South Africa"},{"code":"MY","label":"Malaysia"},{"code":"PUB","label":"Publishers only (no Google News)"}],"total_feeds":2254};
+const DEMO_SOURCES = ['Circuit Daily', 'The Ledger', 'Orbit Weekly', 'Data Desk', 'Metro Herald', 'Field Report', 'Signal Review', 'Harbour Times', 'Gridline', 'Wellhead Journal'];
+const DEMO_H = {
+  'Technology': [
+    ['Chipmakers add advanced packaging lines as data center orders stay strong', 'Foundries are expanding capacity for stacked chips used in AI servers. Supply could stay tight into next year, which keeps hardware prices high.', 'Semiconductors'],
+    ['Data center power demand pushes utilities to fast-track new substations', 'Grid operators say new server farms need power faster than lines can be built. Delays could slow cloud expansion in some regions.', 'Energy'],
+    ['Budget phones get longer software support under new rules', 'Makers will now promise five years of security updates on entry models. Buyers keep phones longer and safer.', 'Devices'],
+    ['Browser makers agree on a shared way to sync passkeys', 'A common format lets people move passkeys between devices and apps. It removes one of the biggest blockers to dropping passwords.', 'Security'],
+    ['Data center cooling startups move to liquid systems', 'Air cooling is hitting its limits with dense AI racks. Liquid systems cut energy use but need new building designs.', 'Infrastructure'],
+    ['Laptop shipments recover as companies replace ageing fleets', 'Business buyers are refreshing machines bought during the remote-work rush. The upgrade cycle supports PC makers through the year.', 'Devices'],
+    ['Cloud outage disrupts payment apps for two hours', 'A configuration error at one provider knocked several wallets offline. The incident renews questions about single-vendor risk.', 'Cloud'],
+    ['Repair rules will require spare parts for seven years', 'Manufacturers must stock parts and publish repair guides. Independent shops expect more business.', 'Policy'],
+    ['Edge AI chips arrive in mid-range phones', 'On-device models can now run translation and photo edits without a connection. It lowers cloud costs for app makers.', 'Semiconductors'],
+    ['Satellite broadband trials expand to rural districts', 'Pilot connections reach schools and clinics without fibre. Pricing will decide whether it scales.', 'Connectivity'],
+  ],
+  'Artificial Intelligence': [
+    ['Enterprise teams move AI agents from pilots into daily work', 'Companies report agents handling ticket triage and report drafting. Most still keep a person approving each action.', 'AI agents'],
+    ['Open-weight model matches larger rivals on coding tests', 'The release narrows the gap between open and closed models. Teams can run it on their own servers for sensitive code.', 'Models'],
+    ['Regulators publish draft rules for AI used in hiring', 'Employers would need to explain automated screening decisions. Comments are open for sixty days.', 'Policy'],
+    ['Hospitals test AI agents for discharge summaries', 'Early trials cut paperwork time for doctors. Reviewers still check every summary before it reaches patients.', 'AI agents'],
+    ['Inference prices fall as providers cut per-token rates', 'Running models is getting cheaper month by month. That makes always-on assistants affordable for smaller firms.', 'Market'],
+    ['Smaller models learn to plan multi-step tasks', 'Researchers show compact models can break problems into steps. This could bring capable assistants to cheap devices.', 'Research'],
+    ['Banks adopt AI agents for fraud review queues', 'Agents sort alerts and draft case notes for investigators. Banks say false alarms dropped in early use.', 'AI agents'],
+    ['Study finds AI coding tools speed up routine fixes, not design work', 'Developers finished small bug fixes faster with assistants. Gains were small for architecture and planning tasks.', 'Research'],
+    ['Publishers sign licensing deals for model training data', 'Several news groups agreed to paid access for their archives. The deals set early prices for training data.', 'Market'],
+    ['AI chip shortage eases as new fabs come online', 'Lead times for accelerators have shortened. Cloud providers expect to add capacity faster next quarter.', 'Hardware'],
+  ],
+  'Data & Analytics': [
+    ['Cloud warehouses add native support for open table formats', 'Teams can query the same tables from several engines without copying data. It reduces lock-in and storage cost.', 'Platforms'],
+    ['Data teams cut pipeline costs by moving batch jobs off-peak', 'Rescheduling heavy loads to quiet hours lowered compute bills. Monitoring matters so late jobs don’t break reports.', 'Pipelines'],
+    ['Survey says data engineers lose a third of their week to broken pipelines', 'Schema changes and silent failures top the list. Respondents want better alerts and lineage.', 'Industry'],
+    ['Lineage tools add column-level tracking for audits', 'Auditors can now trace one field from source to dashboard. This speeds up compliance reviews.', 'Governance'],
+    ['Streaming ETL gains ground in energy and utilities', 'Sensor data is being processed in minutes instead of overnight. Operators catch equipment issues sooner.', 'Pipelines'],
+    ['Oilfield operators centralise drilling data in cloud warehouses', 'Timelog, BHA and sensor data now sit in one place. Engineers compare wells across basins more easily.', 'Energy data'],
+    ['Analysts favour semantic layers to keep metrics consistent', 'Defining a metric once stops dashboards disagreeing. Adoption is growing in finance teams.', 'BI'],
+    ['Data governance rules tighten for cross-border transfers', 'Companies must document where personal data is stored and processed. Warehouses add region controls.', 'Governance'],
+  ],
+  'Business & Markets': [
+    ['Markets edge higher as investors bet on a rate cut early next year', 'Bond yields eased after softer inflation data. Lenders and property stocks led gains.', 'Markets'],
+    ['Rupee steadies after central bank signals comfort with liquidity', 'The currency held its range through the session. Importers stepped up hedging.', 'Currency'],
+    ['Rate cut hopes lift banking stocks', 'Lower borrowing costs could revive loan growth. Analysts warn margins may narrow.', 'Markets'],
+    ['Crude oil slips on higher inventories', 'Stockpiles rose more than expected last week. Lower prices help import bills.', 'Commodities'],
+    ['Retail inflation eases for a third month', 'Food prices cooled as supplies improved. The trend supports talk of a rate cut.', 'Economy'],
+    ['Two mid-cap IPOs draw strong demand from retail investors', 'Both issues were oversubscribed on the first day. Listing gains will test the appetite.', 'IPOs'],
+    ['Gold holds near record as rate cut bets grow', 'Investors seek safety ahead of central bank meetings. Jewellers report slower buying.', 'Commodities'],
+    ['Airlines add winter routes as travel demand stays high', 'Carriers are adding flights to holiday spots. Fares remain above last year.', 'Travel'],
+  ],
+  'India': [
+    ['Late monsoon showers delay harvest in parts of Maharashtra', 'Farmers say wet fields are holding back cotton and soybean picking. Prices may rise if delays continue.', 'Weather'],
+    ['Metro line extension opens for weekend trial runs', 'Commuters can try the new stretch before full service begins. Officials expect lower road traffic on the corridor.', 'Transport'],
+    ['Monsoon withdrawal pushes up vegetable prices in cities', 'Supply disruptions lifted onion and tomato prices. Retail inflation could feel the effect next month.', 'Economy'],
+    ['New rules simplify GST returns for small traders', 'Quarterly filing replaces monthly forms for many sellers. Accountants welcome the lighter workload.', 'Policy'],
+    ['Startups in Bengaluru report a hiring rebound', 'Engineering and sales roles are opening again after a slow year. Salaries are rising for data roles.', 'Jobs'],
+    ['Railways add festive special trains on busy routes', 'Extra services aim to ease crowding. Bookings open this week.', 'Transport'],
+    ['Air quality worsens in northern cities as winter sets in', 'Pollution levels moved into the poor range. Schools may adjust outdoor activities.', 'Environment'],
+    ['UPI transactions hit a new monthly high', 'Small-value payments drove most of the growth. Banks are adding capacity for peak days.', 'Payments'],
+  ],
+  'Oil, Gas & Drilling': [
+    ['Rig count rises for a second week as operators add land rigs', 'Higher prices encouraged more drilling in key basins. Service firms expect busier crews.', 'Rig activity'],
+    ['Offshore drilling contractors report higher day rates', 'Demand for deepwater rigs is outpacing supply. Contracts are getting longer.', 'Offshore'],
+    ['Operators shorten well delivery times with automated drilling', 'Automation keeps parameters steady across shifts. Some teams report days saved per well.', 'Operations'],
+    ['Natural gas prices climb on an early cold snap', 'Heating demand arrived sooner than expected. Storage levels remain comfortable.', 'Markets'],
+    ['Shale producers focus on longer laterals to cut costs', 'Longer wells reach more rock from one pad. Casing and BHA design are under close watch.', 'Operations'],
+    ['Drilling data group releases a new timelog schema', 'A shared format makes it easier to compare activity codes across rigs. Vendors plan support next year.', 'Data'],
+  ],
+};
+const demo = {
+  users: new Map([
+    ['admin@newsletter.demo', { email: 'admin@newsletter.demo', name: 'Admin', role: 'admin', password: 'demo1234', created_at: '2026-10-02T09:00:00Z', prefs: { category: 'Technology' } }],
+    ['member@newsletter.demo', { email: 'member@newsletter.demo', name: 'Anshuman', role: 'user', password: 'demo1234', created_at: '2026-11-14T09:00:00Z', prefs: { category: 'Data & Analytics' } }],
+  ]),
+  schedules: [
+    { id: 'a1', name: 'Morning tech briefing', category: 'Technology', region: 'IN', hours: 24, limit: 10, query: '', use_ai: true, time: '07:30', timezone: 'Asia/Kolkata', days: ['mon','tue','wed','thu','fri'], recipients: ['team@company.com', 'pratiksha@company.com'], enabled: true, last_run: new Date(Date.now() - 20 * 3600e3).toISOString(), last_status: 'sent', last_detail: '10 stories to 2 recipients' },
+    { id: 'b2', name: 'Weekly drilling roundup', category: 'Oil, Gas & Drilling', region: 'US', hours: 168, limit: 15, query: '', use_ai: true, time: '09:00', timezone: 'Asia/Kolkata', days: ['mon'], recipients: ['wells-team@company.com'], enabled: true, last_run: null, last_status: null },
+  ],
+  runs: [{ schedule_id: 'a1', name: 'Morning tech briefing', at: new Date(Date.now() - 20 * 3600e3).toISOString(), status: 'sent', detail: '10 stories to 2 recipients', by: 'cron' }],
+  health: {},
+};
+function rng(seed) { let a = 0; for (const c of seed) a = (a * 31 + c.charCodeAt(0)) | 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function tzParts(tz, d) { return Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short' }).formatToParts(d).map(x => [x.type, x.value])); }
+function demoNextRun(s) {
+  if (!s.enabled) return null;
+  const now = Date.now();
+  for (let add = 0; add < 8; add++) {
+    const d = new Date(now + add * 864e5), p = tzParts(s.timezone, d);
+    if (!s.days.includes(p.weekday.toLowerCase().slice(0, 3))) continue;
+    const [hh, mm] = s.time.split(':').map(Number);
+    const off = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(d.getTime() / 60000) * 60000;
+    const target = Date.UTC(+p.year, +p.month - 1, +p.day, hh, mm) - off;
+    if (target > now) return new Date(target).toISOString();
+  }
+  return null;
+}
+function demoDigest(b) {
+  const r = rng(b.category + b.region + b.hours + b.query + b.use_ai);
+  const own = DEMO_H[b.category] || [];
+  const others = Object.entries(DEMO_H).filter(([k]) => k !== b.category).flatMap(([, v]) => v).sort(() => r() - .5);
+  const pool = [...own, ...others.slice(0, own.length ? 14 : 34)];
+  let stories = pool.map((h, i) => {
+    const hot = /agents|rate cut|data center|monsoon|rig/i.test(h[0]);
+    const age = ((hot ? r() * .3 : r()) * (b.hours - .2) + .05) * 3600e3;
+    return { title: h[0], summary: h[1], description: h[1], topic: b.use_ai ? h[2] : '',
+      source: DEMO_SOURCES[Math.floor(r() * DEMO_SOURCES.length)], url: `https://example.com/sample-story-${i + 1}`,
+      published: new Date(Date.now() - age).toISOString(), score: b.use_ai ? +((own.includes(h) ? 6 : 3) + r() * 4).toFixed(1) : 0 };
+  });
+  if (b.query) { const q = b.query.toLowerCase(); const m = stories.filter(s => (s.title + s.summary).toLowerCase().includes(q)); if (m.length) stories = m; }
+  stories.sort(b.use_ai ? (x, y) => y.score - x.score : (x, y) => Date.parse(y.published) - Date.parse(x.published));
+  const cat = DEMO_CATALOG.categories.find(c => c.name === b.category);
+  const total = (cat?.curated || 10) + (b.region === 'PUB' ? 0 : 10) + (b.query ? 1 : 0);
+  const failed = Math.floor(r() * 3);
+  return { category: b.category, region: b.region, hours: b.hours, query: b.query, generated_at: new Date().toISOString(),
+    used_ai: b.use_ai, cached: false, feeds: { total, failed, ok: total - failed }, fetched: stories.length + 60, stories };
+}
+async function demoApi(method, path, body) {
+  await sleep(path === '/api/digest' ? 900 : /\/run$|\/health\//.test(path) ? 1100 : 220);
+  const pub = u => ({ email: u.email, name: u.name, role: u.role, created_at: u.created_at, prefs: { ...(u.prefs || {}) } });
+  const who = () => { const u = demo.users.get((S.token || '').replace('demo:', '')); if (!u) throw new Error('Sign in to continue.'); return u; };
+  const admin = () => { const u = who(); if (u.role !== 'admin') throw new Error('Only admins can do this.'); return u; };
+  const emails = (raw, limit) => { const l = [...new Set((Array.isArray(raw) ? raw : String(raw).split(/[,\s;]+/)).map(x => x.trim().toLowerCase()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))]; if (!l.length) throw new Error('Add at least one valid email address.'); if (l.length > limit) throw new Error(`You can send to at most ${limit} recipients.`); return l; };
+  let m;
+  if (path === '/api/catalog') return DEMO_CATALOG;
+  if (path === '/api/auth/login') { const u = demo.users.get(String(body.email).trim().toLowerCase()); if (!u || u.password !== body.password) throw new Error('That email and password don’t match.'); return { token: 'demo:' + u.email, user: pub(u) }; }
+  if (path === '/api/auth/me') return pub(who());
+  if (path === '/api/me/prefs') { const u = who(); u.prefs = { ...u.prefs, ...body }; return pub(u); }
+  if (path === '/api/me/password') { const u = who(); if (u.password !== body.current) throw new Error('Your current password is incorrect.'); if ((body.new || '').length < 8) throw new Error('Use 8 or more characters.'); u.password = body.new; return { ok: true }; }
+  if (path === '/api/digest') { who(); return demoDigest(body); }
+  if (path === '/api/email') { const u = who(); const to = emails(body.recipients, u.role === 'admin' ? 50 : 5); return { sent_to: to, stories: body.stories.length }; }
+  if (path === '/api/users' && method === 'GET') { admin(); return [...demo.users.values()].map(pub).sort((a, b) => a.email.localeCompare(b.email)); }
+  if (path === '/api/users' && method === 'POST') { admin(); const e = String(body.email).trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new Error('Enter a valid email address.'); if ((body.password || '').length < 8) throw new Error('The password needs 8 or more characters.'); if (demo.users.has(e)) throw new Error('A user with this email already exists.'); const u = { email: e, name: body.name || e.split('@')[0], role: body.role, password: body.password, created_at: new Date().toISOString(), prefs: {} }; demo.users.set(e, u); return pub(u); }
+  if ((m = path.match(/^\/api\/users\/(.+)$/))) { const me = admin(); const e = decodeURIComponent(m[1]); const u = demo.users.get(e); if (!u) throw new Error('User not found.');
+    if (method === 'DELETE') { if (e === me.email) throw new Error('You can’t delete your own account.'); demo.users.delete(e); return { ok: true }; }
+    if (body.role) u.role = body.role; if (body.password) { if (body.password.length < 8) throw new Error('The password needs 8 or more characters.'); u.password = body.password; } return pub(u); }
+  if (path === '/api/schedules' && method === 'GET') { admin(); return demo.schedules.map(s => ({ ...s, recipients: [...s.recipients], days: [...s.days], next_run: demoNextRun(s) })); }
+  if (path === '/api/schedules' && method === 'POST') { const a = admin(); if (!body.days.length) throw new Error('Pick at least one day.'); const s = { ...body, recipients: emails(body.recipients, 50), id: Math.random().toString(36).slice(2, 8), created_by: a.email, last_run: null, last_status: null }; demo.schedules.push(s); return s; }
+  if ((m = path.match(/^\/api\/schedules\/([^/]+)(\/run)?$/))) { admin(); const s = demo.schedules.find(x => x.id === m[1]); if (!s) throw new Error('Schedule not found.');
+    if (m[2]) { const d = demoDigest(s); const n = Math.min(s.limit, d.stories.length); s.last_run = new Date().toISOString(); s.last_status = 'sent'; s.last_detail = `${n} stories to ${s.recipients.length} recipients`; demo.runs.unshift({ schedule_id: s.id, name: s.name, at: s.last_run, status: 'sent', detail: s.last_detail, by: who().email }); return { status: 'sent', detail: s.last_detail }; }
+    if (method === 'DELETE') { demo.schedules = demo.schedules.filter(x => x !== s); return { ok: true }; }
+    if (!body.days.length) throw new Error('Pick at least one day.'); Object.assign(s, { ...body, recipients: emails(body.recipients, 50) }); return s; }
+  if (path === '/api/admin/runs') { admin(); return demo.runs; }
+  if (path === '/api/admin/health') { admin(); return { catalog: DEMO_CATALOG, health: demo.health }; }
+  if ((m = path.match(/^\/api\/admin\/health\/([^?]+)/))) { admin(); const name = decodeURIComponent(m[1]); const c = DEMO_CATALOG.categories.find(x => x.name === name); const r = rng(name + Date.now()); const nf = Math.floor(r() * 4); const total = c.curated + 10;
+    const row = { checked_at: new Date().toISOString(), region: 'IN', total, failed: Array.from({ length: nf }, (_, i) => ({ url: `https://feeds.example.com/${name.toLowerCase().replace(/\W+/g, '-')}/${i + 1}.xml`, error: ['404 Client Error: Not Found', 'Read timed out', 'syntax error: line 1, column 0'][i % 3] })) };
+    demo.health[name] = row; return row; }
+  throw new Error('That page was not found.');
+}
+
+/* ------------------------------ boot ------------------------------ */
+(async function boot() {
+  applyTheme();
+  try { S.catalog = await api('GET', '/api/catalog'); }
+  catch (e) { S.catalog = DEMO_CATALOG; }
+  if (S.token) {
+    try { S.user = await api('GET', '/api/auth/me'); } catch { S.token = null; LS.del('nl_token'); }
+  }
+  S.user ? enterApp() : showLogin();
+})();
+</script>
+</body>
+</html>

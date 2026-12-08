@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Command-line digest, same idea as the original newslette.py.
+"""Command-line digest, same idea as the original newsletter.py.
 
     python cli.py --category Technology --region IN --hours 24 --stories 10
     python cli.py --category "Data & Analytics" --email you@example.com
@@ -17,7 +17,7 @@ from core import platform as P
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Newslette command-line digest")
+    ap = argparse.ArgumentParser(description="newsletter command-line digest")
     ap.add_argument("--category", default="Top Stories", choices=list(F.CATEGORIES))
     ap.add_argument("--region", default="IN", help="IN, US, GB, AU, CA, SG, IE, NZ, ZA, MY or PUB")
     ap.add_argument("--hours", type=int, default=24)
