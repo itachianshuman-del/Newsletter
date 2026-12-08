@@ -1,8 +1,8 @@
 {
   "functions": {
-    "api/index.py": {
+    "newslette/api/index.py": {
       "maxDuration": 60,
-      "includeFiles": "core/**"
+      "includeFiles": "newslette/core/**"
     }
   },
   "rewrites": [
