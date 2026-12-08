@@ -1,4 +1,4 @@
-# Newslette
+# Newsletter
 
 A news briefing site built on your original `newslette.py`. It reads from a catalog of 2,254 feeds, summarises stories with Gemini, shows trends, emails digests, and lets admins schedule digests at set times.
 
