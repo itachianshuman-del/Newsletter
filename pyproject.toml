@@ -1,2 +1,18 @@
+[project]
+name = "newsletter"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2.7",
+    "requests>=2.32",
+    "python-dotenv>=1.0",
+    "google-genai>=1.0",
+    "PyJWT>=2.9",
+    "upstash-redis>=1.1",
+    "tzdata>=2024.1",
+    "uvicorn>=0.30",
+]
+
 [tool.vercel]
 entrypoint = "newslette.api.index:app"
